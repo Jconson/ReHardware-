@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ReHardware — Plataforma de Reparo e Reaproveitamento Eletrônico</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#catalogo" class="brand" data-nav="catalogo">
+        <span class="brand-icon" aria-hidden="true">♻</span>
+        <div>
+          <strong>ReHardware</strong>
+          <small>Reparo &amp; Reúso Gratuito de Eletrônicos</small>
+        </div>
+      </a>
+
+      <nav class="main-nav" aria-label="Navegação principal">
+        <button type="button" class="nav-btn active" data-nav="catalogo">Catálogo</button>
+        <button type="button" class="nav-btn" data-nav="dashboard">Dashboard Ambiental</button>
+        <button type="button" class="nav-btn auth-only hidden" data-nav="anunciar">+ Anunciar Grátis</button>
+        <button type="button" class="nav-btn auth-only hidden" data-nav="minha-area">
+          Minha Área <span id="navBadge" class="badge-dot hidden">0</span>
+        </button>
+      </nav>
+
+      <div class="user-bar">
+        <div id="guestActions">
+          <button type="button" class="btn btn-outline btn-sm" id="btnOpenLogin">Entrar</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnOpenRegister">Criar Conta</button>
+        </div>
+        <div id="userActions" class="hidden user-logged">
+          <span class="user-greeting" id="userGreeting"></span>
+          <button type="button" class="btn btn-outline btn-sm" id="btnLogout">Sair</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- ==================== VIEW: CATÁLOGO (RF04, RF05) ==================== -->
+    <section id="view-catalogo" class="view-section">
+      <div class="hero-banner">
+        <div class="hero-copy">
+          <span class="pill-tag">100% Gratuito • Economia Circular • Combate ao E-Waste</span>
+          <h1>Dê uma nova vida a equipamentos eletrônicos parados ou com defeito</h1>
+          <p>
+            Conectamos pessoas que possuem dispositivos danificados ou sem uso a estudantes, técnicos e makers
+            interessados em consertá-los gratuitamente ou reaproveitar componentes funcionais.
+          </p>
+          <div class="hero-cta">
+            <button type="button" class="btn btn-primary" id="heroBtnAnnounce">Anunciar Equipamento</button>
+            <button type="button" class="btn btn-secondary" data-nav="dashboard">Ver Impacto Ambiental</button>
+          </div>
+        </div>
+        <div class="hero-mini-stats" id="heroMiniStats">
+          <div class="mini-stat">
+            <strong id="heroRepaired">0</strong>
+            <span>Equipamentos reparados</span>
+          </div>
+          <div class="mini-stat">
+            <strong id="heroComponents">0</strong>
+            <span>Peças reutilizadas</span>
+          </div>
+          <div class="mini-stat">
+            <strong id="heroMass">0 kg</strong>
+            <span>Massa reaproveitada</span>
+          </div>
+        </div>
+      </div>
+
+      <form id="filterForm" class="filter-bar" aria-label="Pesquisa e filtros de anúncios">
+        <div class="filter-group filter-search">
+          <label for="filterSearch">Pesquisar por nome, marca ou categoria</label>
+          <input type="search" id="filterSearch" placeholder="Ex.: Notebook Dell, Memória DDR4, Monitor..." />
+        </div>
+        <div class="filter-group">
+          <label for="filterCategory">Categoria</label>
+          <select id="filterCategory">
+            <option value="">Todas as categorias</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filterAvailability">Finalidade gratuita</label>
+          <select id="filterAvailability">
+            <option value="">Todas</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filterCondition">Estado</label>
+          <select id="filterCondition">
+            <option value="">Todos os estados</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="filterStatus">Situação</label>
+          <select id="filterStatus">
+            <option value="DISPONIVEL">Disponíveis agora</option>
+            <option value="TODOS">Todos os anúncios</option>
+            <option value="EM_ANDAMENTO">Em reparo / retirada</option>
+            <option value="CONCLUIDO">Concluídos</option>
+          </select>
+        </div>
+        <div class="filter-actions">
+          <button type="submit" class="btn btn-primary">Filtrar</button>
+          <button type="button" class="btn btn-ghost" id="btnClearFilters">Limpar</button>
+        </div>
+      </form>
+
+      <div class="catalog-header">
+        <h2 id="catalogCountTitle">Equipamentos e Componentes Disponíveis</h2>
+      </div>
+
+      <div id="catalogGrid" class="items-grid" aria-live="polite"></div>
+    </section>
+
+    <!-- ==================== VIEW: DASHBOARD AMBIENTAL (RF10) ==================== -->
+    <section id="view-dashboard" class="view-section hidden">
+      <div class="section-header">
+        <div>
+          <span class="pill-tag">ODS 12 • Consumo e Produção Responsáveis</span>
+          <h2>Dashboard de Impacto Ambiental</h2>
+          <p class="muted">
+            Indicadores auditáveis consolidados exclusivamente a partir de reparos e reaproveitamentos confirmados pelos doadores.
+          </p>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <article class="kpi-card kpi-highlight">
+          <span class="kpi-label">Equipamentos reparados</span>
+          <strong class="kpi-value" id="kpiRepaired">0</strong>
+          <small>Dispositivos que voltaram a funcionar</small>
+        </article>
+        <article class="kpi-card kpi-highlight">
+          <span class="kpi-label">Componentes reutilizados</span>
+          <strong class="kpi-value" id="kpiComponents">0</strong>
+          <small>Peças funcionais reaproveitadas</small>
+        </article>
+        <article class="kpi-card kpi-highlight">
+          <span class="kpi-label">Massa estimada reaproveitada</span>
+          <strong class="kpi-value" id="kpiMass">0 kg</strong>
+          <small>Sem dupla contagem de itens</small>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Taxa de aproveitamento</span>
+          <strong class="kpi-value" id="kpiRate">0%</strong>
+          <small>Casos encerrados com sucesso</small>
+        </article>
+        <article class="kpi-card">
+          <span class="kpi-label">Sem recuperação viável</span>
+          <strong class="kpi-value" id="kpiUnrecovered">0</strong>
+          <small>Encaminhados para descarte adequado</small>
+        </article>
+      </div>
+
+      <div class="dashboard-columns">
+        <div class="card">
+          <h3>Reaproveitamento por Categoria</h3>
+          <div id="dashboardCategories" class="category-bars"></div>
+        </div>
+
+        <div class="card">
+          <h3>Resumo Operacional da Plataforma</h3>
+          <ul class="summary-list">
+            <li>
+              <span>Anúncios disponíveis no catálogo</span>
+              <strong id="dashAvailableCount">0</strong>
+            </li>
+            <li>
+              <span>Itens em reparo ou aguardando confirmação</span>
+              <strong id="dashInProgressCount">0</strong>
+            </li>
+            <li>
+              <span>Total de casos concluídos e confirmados</span>
+              <strong id="dashConfirmedCount">0</strong>
+            </li>
+          </ul>
+          <p class="methodology-note" id="dashMethodology"></p>
+        </div>
+      </div>
+
+      <div class="card mt-lg">
+        <h3>Histórico Verificado de Reparos e Reaproveitamentos</h3>
+        <div id="dashboardRecent" class="table-responsive"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: ANUNCIAR / EDITAR ITEM (RF02, RF03) ==================== -->
+    <section id="view-anunciar" class="view-section hidden">
+      <div class="card form-card">
+        <div class="section-header">
+          <div>
+            <h2 id="itemFormTitle">Cadastrar Equipamento ou Componente Gratuito</h2>
+            <p class="muted">
+              Todos os anúncios no ReHardware são gratuitos e voltados ao conserto colaborativo ou reaproveitamento de peças.
+            </p>
+          </div>
+        </div>
+
+        <form id="itemForm">
+          <input type="hidden" id="itemIdInput" value="" />
+          <div class="form-grid">
+            <div class="form-field span-2">
+              <label for="itemTitle">Nome do anúncio *</label>
+              <input type="text" id="itemTitle" required minlength="3" maxlength="120"
+                placeholder="Ex.: Notebook Lenovo IdeaPad 320 (não carrega bateria)" />
+            </div>
+
+            <div class="form-field">
+              <label for="itemType">Tipo do item *</label>
+              <select id="itemType" required></select>
+            </div>
+
+            <div class="form-field">
+              <label for="itemCategory">Categoria *</label>
+              <select id="itemCategory" required></select>
+            </div>
+
+            <div class="form-field">
+              <label for="itemBrand">Marca (opcional)</label>
+              <input type="text" id="itemBrand" maxlength="60" placeholder="Ex.: Dell, Samsung, Kingston..." />
+            </div>
+
+            <div class="form-field">
+              <label for="itemModel">Modelo (opcional)</label>
+              <input type="text" id="itemModel" maxlength="80" placeholder="Ex.: Inspiron 15, DDR4 8GB..." />
+            </div>
+
+            <div class="form-field">
+              <label for="itemCondition">Estado de conservação *</label>
+              <select id="itemCondition" required></select>
+            </div>
+
+            <div class="form-field">
+              <label for="itemAvailability">Disponibilidade gratuita *</label>
+              <select id="itemAvailability" required></select>
+            </div>
+
+            <div class="form-field">
+              <label for="itemWeight">Massa estimada em kg (opcional)</label>
+              <input type="number" id="itemWeight" step="0.01" min="0.01" max="250"
+                placeholder="Deixe vazio para estimativa automática" />
+              <small class="field-hint" id="weightReferenceHint"></small>
+            </div>
+
+            <div class="form-field">
+              <label for="itemImageFile">Foto opcional (arquivo ou URL)</label>
+              <input type="file" id="itemImageFile" accept="image/png,image/jpeg,image/webp" />
+              <input type="url" id="itemImageUrl" class="mt-xs" placeholder="Ou cole uma URL https://..." />
+            </div>
+
+            <div class="form-field span-2">
+              <label for="itemDescription">Descrição do defeito / estado dos componentes *</label>
+              <textarea id="itemDescription" rows="4" required minlength="5" maxlength="1500"
+                placeholder="Descreva os sintomas, peças que ainda funcionam (tela, fonte, RAM, carcaça) e observações para retirada gratuita..."></textarea>
+            </div>
+          </div>
+
+          <div class="form-footer">
+            <button type="button" class="btn btn-ghost" id="btnCancelItemForm">Cancelar</button>
+            <button type="submit" class="btn btn-primary" id="btnSubmitItem">Publicar Anúncio Gratuito</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW: MINHA ÁREA (RF01, RF03, RF07, RF08, RF09) ==================== -->
+    <section id="view-minha-area" class="view-section hidden">
+      <div class="workspace-header">
+        <div>
+          <h2>Minha Área</h2>
+          <p class="muted">Gerencie seus anúncios, solicitações de interesse, contatos liberados e confirmações.</p>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="btnEditProfile">Editar Meu Perfil</button>
+      </div>
+
+      <div id="profileCard" class="card mb-lg hidden">
+        <h3>Meus Dados de Perfil e Contato</h3>
+        <form id="profileForm" class="form-grid">
+          <div class="form-field">
+            <label for="profName">Nome completo *</label>
+            <input type="text" id="profName" required minlength="2" />
+          </div>
+          <div class="form-field">
+            <label for="profContact">Contato (WhatsApp / Telefone) *</label>
+            <input type="text" id="profContact" required minlength="5" />
+          </div>
+          <div class="form-field">
+            <label for="profLocation">Cidade / Bairro</label>
+            <input type="text" id="profLocation" placeholder="Ex.: São Paulo - Centro" />
+          </div>
+          <div class="form-footer span-2">
+            <button type="button" class="btn btn-ghost" id="btnCloseProfile">Fechar</button>
+            <button type="submit" class="btn btn-primary">Salvar Perfil</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="workspace-tabs">
+        <button type="button" class="subtab-btn active" data-subtab="meus-anuncios">
+          Meus Anúncios Publicados (<span id="countMyItems">0</span>)
+        </button>
+        <button type="button" class="subtab-btn" data-subtab="meus-interesses">
+          Itens que Solicitei (<span id="countMyInterests">0</span>)
+        </button>
+      </div>
+
+      <div id="subtab-meus-anuncios" class="subtab-panel">
+        <div id="myItemsList" class="stack-list"></div>
+      </div>
+
+      <div id="subtab-meus-interesses" class="subtab-panel hidden">
+        <div id="myInterestsList" class="stack-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL: DETALHES DO ITEM & FLUXO COMPLETO ==================== -->
+  <div id="itemModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalItemTitle">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 id="modalItemTitle">Detalhes do Anúncio</h3>
+        <button type="button" class="modal-close" data-close-modal="itemModal" aria-label="Fechar">&times;</button>
+      </div>
+      <div id="modalItemBody" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: LOGIN E CADASTRO (RF01) ==================== -->
+  <div id="authModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="authModalTitle">Acessar ReHardware</h3>
+        <button type="button" class="modal-close" data-close-modal="authModal" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="auth-switcher">
+          <button type="button" class="subtab-btn active" id="tabLoginBtn">Entrar</button>
+          <button type="button" class="subtab-btn" id="tabRegisterBtn">Criar Conta</button>
+        </div>
+
+        <form id="loginForm">
+          <div class="form-field">
+            <label for="loginEmail">E-mail</label>
+            <input type="email" id="loginEmail" required placeholder="seu@email.com" />
+          </div>
+          <div class="form-field">
+            <label for="loginPassword">Senha</label>
+            <input type="password" id="loginPassword" required placeholder="••••••" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block mt-md">Entrar</button>
+
+          <div class="demo-accounts-box">
+            <small><strong>Contas de demonstração (1 clique):</strong></small>
+            <div class="demo-btns">
+              <button type="button" class="btn btn-ghost btn-xs" data-demo-email="ana@rehardware.org">
+                Ana (Doadora)
+              </button>
+              <button type="button" class="btn btn-ghost btn-xs" data-demo-email="carlos@rehardware.org">
+                Carlos (Técnico/Maker)
+              </button>
+              <button type="button" class="btn btn-ghost btn-xs" data-demo-email="marina@rehardware.org">
+                Marina (Estudante)
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <form id="registerForm" class="hidden">
+          <div class="form-field">
+            <label for="regName">Nome completo *</label>
+            <input type="text" id="regName" required minlength="2" placeholder="Seu nome" />
+          </div>
+          <div class="form-field">
+            <label for="regEmail">E-mail *</label>
+            <input type="email" id="regEmail" required placeholder="seu@email.com" />
+          </div>
+          <div class="form-field">
+            <label for="regPassword">Senha (mín. 6 caracteres) *</label>
+            <input type="password" id="regPassword" required minlength="6" placeholder="Crie uma senha segura" />
+          </div>
+          <div class="form-field">
+            <label for="regContact">WhatsApp ou Telefone para contato *</label>
+            <input type="text" id="regContact" required minlength="5"
+              placeholder="Ex.: (11) 99876-5432 (exibido só ao aceitar interesse)" />
+          </div>
+          <div class="form-field">
+            <label for="regLocation">Cidade / Bairro</label>
+            <input type="text" id="regLocation" placeholder="Ex.: Belo Horizonte - Savassi" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block mt-md">Cadastrar e Entrar</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container" aria-live="assertive"></div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span><strong>ReHardware MVP</strong> — Plataforma de Reparo e Reaproveitamento Gratuito de Eletrônicos</span>
+      <span class="muted">ODS 12 • Economia Circular • Política Nacional de Resíduos Sólidos (Lei nº 12.305/2010)</span>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

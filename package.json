@@ -1,0 +1,14 @@
+{
+  "name": "rehardware-mvp",
+  "version": "1.0.0",
+  "description": "ReHardware - Plataforma Web MVP de Reparo e Reaproveitamento Gratuito de Equipamentos Eletrônicos",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node --no-warnings src/server.js",
+    "seed": "node --no-warnings src/seed.js",
+    "test": "node --no-warnings --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}
